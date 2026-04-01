@@ -34,10 +34,12 @@
   };
 
   var restauranteActual = null;
+  var pasoMaxAlcanzado = 1;
   /** pedido: { idPlato, nombre, precioUnit, cantidad } */
   var pedido = [];
 
   var elFiltro = document.getElementById('filtro-cat');
+  var categoriaActiva = 'todas';
   var elListaRest = document.getElementById('lista-restaurantes');
   var elStepRest = document.getElementById('step-restaurante');
   var elStepProd = document.getElementById('step-productos');
@@ -58,26 +60,47 @@
       p.classList.toggle('active', on);
       p.hidden = !on;
     }
+    // Actualizar el paso máximo alcanzado
+    var panelStep = 1;
+    if (panel === elStepProd) panelStep = 2;
+    if (panel === elStepRes || panel === elStepConf) panelStep = 3;
+    if (panelStep > pasoMaxAlcanzado) pasoMaxAlcanzado = panelStep;
+
     actualizarIndicadoresPasos(panel);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function actualizarIndicadoresPasos(panel) {
-    var n = '0';
-    if (panel === elStepRest) n = '1';
-    if (panel === elStepProd) n = '2';
-    if (panel === elStepRes) n = '3';
-    if (panel === elStepConf) n = '3';
+    var n = 0;
+    if (panel === elStepRest) n = 1;
+    if (panel === elStepProd) n = 2;
+    if (panel === elStepRes || panel === elStepConf) n = 3;
 
-    var indicadores = document.querySelectorAll('[data-step-indicator]');
-    for (var i = 0; i < indicadores.length; i++) {
-      var el = indicadores[i];
-      var step = el.getAttribute('data-step-indicator');
-      el.classList.toggle('active', step === n || (panel === elStepConf && step === '3'));
+    var btns = document.querySelectorAll('.step-btn');
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var stepNum = parseInt(btn.getAttribute('data-step-indicator'), 10);
+      btn.classList.remove('active', 'done');
+      btn.removeAttribute('aria-current');
+
+      if (stepNum < n) {
+        // Paso completado: habilitado y con check verde
+        btn.classList.add('done');
+        btn.disabled = false;
+      } else if (stepNum === n) {
+        // Paso actual
+        btn.classList.add('active');
+        btn.setAttribute('aria-current', 'step');
+        btn.disabled = false;
+      } else {
+        // Paso futuro: solo habilitar si ya se visitó
+        btn.disabled = stepNum > pasoMaxAlcanzado;
+      }
     }
   }
 
   function filtrarRestaurantes() {
-    var cat = elFiltro.value;
+    var cat = categoriaActiva;
     elListaRest.innerHTML = '';
     for (var i = 0; i < RESTAURANTES.length; i++) {
       var r = RESTAURANTES[i];
@@ -171,6 +194,37 @@
         img: img
       });
     }
+    actualizarBadgeCarrito();
+  }
+
+  function actualizarBadgeCarrito() {
+    var total = 0;
+    for (var i = 0; i < pedido.length; i++) total += pedido[i].cantidad;
+
+    var badge = document.getElementById('carrito-badge');
+    var badgeSticky = document.getElementById('carrito-badge-sticky');
+
+    if (badge) {
+      badge.textContent = total;
+      if (total === 0) {
+        badge.hidden = true;
+      } else {
+        badge.hidden = false;
+        badge.classList.remove('pop');
+        void badge.offsetWidth;
+        badge.classList.add('pop');
+      }
+    }
+
+    if (badgeSticky) {
+      badgeSticky.textContent = total;
+      badgeSticky.hidden = total === 0;
+    }
+
+    var btnHeaderCarrito = document.getElementById('btn-header-carrito');
+    if (btnHeaderCarrito) {
+      btnHeaderCarrito.setAttribute('aria-label', 'Ver carrito (' + total + ' ítem' + (total !== 1 ? 's' : '') + ')');
+    }
   }
 
   function totalPedido() {
@@ -197,20 +251,55 @@
       var li = document.createElement('li');
       li.className = 'resumen-line';
       li.innerHTML =
-        '<img class="resumen-thumb" src="' +
-        l.img +
-        '" width="40" height="40" alt="">' +
-        '<span class="resumen-nombre">' +
-        escapeHtml(l.nombre) +
-        ' × ' +
-        l.cantidad +
-        '</span><span class="resumen-precio">' +
-        formatEuros(l.precioUnit * l.cantidad) +
-        '</span>';
+        '<img class="resumen-thumb" src="' + l.img + '" width="40" height="40" alt="">' +
+        '<span class="resumen-nombre">' + escapeHtml(l.nombre) + '</span>' +
+        '<div class="resumen-qty-ctrl">' +
+          '<button type="button" class="qty-btn qty-dec" data-plato-id="' + l.idPlato + '" aria-label="Quitar uno">&#8722;</button>' +
+          '<span class="qty-num">' + l.cantidad + '</span>' +
+          '<button type="button" class="qty-btn qty-inc" data-plato-id="' + l.idPlato + '" aria-label="Agregar uno">&#43;</button>' +
+        '</div>' +
+        '<span class="resumen-precio">' + formatEuros(l.precioUnit * l.cantidad) + '</span>' +
+        '<button type="button" class="resumen-del" data-del-plato="' + l.idPlato + '" aria-label="Eliminar ' + escapeAttr(l.nombre) + '">' +
+          '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '</button>';
       elListaResumen.appendChild(li);
     }
     elTotal.textContent = formatEuros(totalPedido());
   }
+
+  elListaResumen.addEventListener('click', function (e) {
+    // Incrementar cantidad
+    var incBtn = e.target.closest('.qty-inc');
+    if (incBtn) {
+      var id = incBtn.getAttribute('data-plato-id');
+      var linea = lineaPedido(id);
+      if (linea) { linea.cantidad += 1; actualizarBadgeCarrito(); pintarResumen(); }
+      return;
+    }
+    // Decrementar cantidad
+    var decBtn = e.target.closest('.qty-dec');
+    if (decBtn) {
+      var id = decBtn.getAttribute('data-plato-id');
+      var linea = lineaPedido(id);
+      if (linea) {
+        linea.cantidad -= 1;
+        if (linea.cantidad <= 0) {
+          pedido = pedido.filter(function(p) { return p.idPlato !== id; });
+        }
+        actualizarBadgeCarrito();
+        pintarResumen();
+      }
+      return;
+    }
+    // Eliminar plato completo
+    var delBtn = e.target.closest('.resumen-del');
+    if (delBtn) {
+      var id = delBtn.getAttribute('data-del-plato');
+      pedido = pedido.filter(function(p) { return p.idPlato !== id; });
+      actualizarBadgeCarrito();
+      pintarResumen();
+    }
+  });
 
   elListaRest.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-rest]');
@@ -218,7 +307,36 @@
     abrirMenu(btn.getAttribute('data-rest'));
   });
 
-  elFiltro.addEventListener('change', filtrarRestaurantes);
+  // Crear pills de filtro en lugar del select nativo
+  (function () {
+    var filtrosEl = document.querySelector('.filtros');
+    var cats = [
+      { value: 'todas', label: 'Todas' },
+      { value: 'pizza', label: 'Pizza' },
+      { value: 'asiatica', label: 'Asiática' },
+      { value: 'hamburguesas', label: 'Hamburguesas' }
+    ];
+    var pillsWrap = document.createElement('div');
+    pillsWrap.className = 'filtro-pills';
+    cats.forEach(function (c) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'filtro-pill' + (c.value === 'todas' ? ' active' : '');
+      btn.textContent = c.label;
+      btn.setAttribute('data-cat', c.value);
+      pillsWrap.appendChild(btn);
+    });
+    filtrosEl.appendChild(pillsWrap);
+
+    pillsWrap.addEventListener('click', function (e) {
+      var pill = e.target.closest('.filtro-pill');
+      if (!pill) return;
+      pillsWrap.querySelectorAll('.filtro-pill').forEach(function (p) { p.classList.remove('active'); });
+      pill.classList.add('active');
+      categoriaActiva = pill.getAttribute('data-cat');
+      filtrarRestaurantes();
+    });
+  })();
 
   elListaPlatos.addEventListener('click', function (e) {
     var b = e.target.closest('[data-add-plato]');
@@ -228,6 +346,14 @@
     var precio = parseFloat(b.getAttribute('data-precio'), 10);
     var imgPlato = b.getAttribute('data-img') || '';
     agregarPlato(id, nombre, precio, imgPlato);
+
+    // Feedback visual en la fila del plato
+    var row = b.closest('.plato-row');
+    if (row) {
+      row.classList.remove('added');
+      void row.offsetWidth;
+      row.classList.add('added');
+    }
   });
 
   document.getElementById('btn-volver-rest').addEventListener('click', function () {
@@ -269,8 +395,53 @@
 
   document.getElementById('btn-nuevo').addEventListener('click', function () {
     restauranteActual = null;
+    pedido = [];
+    pasoMaxAlcanzado = 1;
+    actualizarBadgeCarrito();
     mostrarSoloPanel(elStepRest);
   });
+
+  
+
+  // Navegación por los botones del step nav
+  var stepNavBtns = document.querySelectorAll('.step-btn');
+  for (var sni = 0; sni < stepNavBtns.length; sni++) {
+    stepNavBtns[sni].addEventListener('click', function () {
+      if (this.disabled || this.classList.contains('active')) return;
+      var num = parseInt(this.getAttribute('data-step-indicator'), 10);
+      if (num === 1) {
+        mostrarSoloPanel(elStepRest);
+      } else if (num === 2) {
+        if (restauranteActual) {
+          mostrarSoloPanel(elStepProd);
+        } else {
+          mostrarSoloPanel(elStepRest);
+        }
+      } else if (num === 3) {
+        pintarResumen();
+        mostrarSoloPanel(elStepRes);
+      }
+    });
+  }
+
+  // Botón carrito del header → ir directo al resumen
+  var btnHeaderCarrito = document.getElementById('btn-header-carrito');
+  if (btnHeaderCarrito) {
+    btnHeaderCarrito.addEventListener('click', function () {
+      if (pedido.length > 0) {
+        pintarResumen();
+        mostrarSoloPanel(elStepRes);
+      }
+    });
+  }
+
+  // Reset badge al iniciar nuevo pedido
+  var origBtnNuevo = document.getElementById('btn-nuevo');
+  if (origBtnNuevo) {
+    origBtnNuevo.addEventListener('click', function () {
+      actualizarBadgeCarrito();
+    });
+  }
 
   filtrarRestaurantes();
 })();

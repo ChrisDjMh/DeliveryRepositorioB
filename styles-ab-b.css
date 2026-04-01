@@ -1,89 +1,305 @@
 /*
   Variante B (A/B) — Delivery: estilo “app roja” tipo DoorDash / Rappi,
-  cabecera clara, acento #FF3008, restaurantes en rejilla 2 columnas (hipótesis: escaneo más rápido).
+  cabecera clara, acento #FF3008, restaurantes en rejilla 2 columnas.
 */
 
+/* ════════════════════════════════
+   HEADER BASE
+════════════════════════════════ */
 body[data-ab-variant="b"] .header {
   background: #ffffff;
   color: #191919;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-  border-bottom: 3px solid #ff3008;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+  border-bottom: none;
+  padding: 0.75rem 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+body[data-ab-variant="b"] .header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.85rem;
+}
+
+body[data-ab-variant="b"] .header-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
 }
 
 body[data-ab-variant="b"] .header h1 {
   color: #191919;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 0;
 }
 
-body[data-ab-variant="b"] .step {
-  background: #f2f2f2;
-  color: #545454;
+/* ════════════════════════════════
+   STEPS NAV — nuevo diseño
+════════════════════════════════ */
+body[data-ab-variant="b"] .steps-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border-top: 1px solid #f0f0f0;
+  margin: 0 -1rem;
+  padding: 0;
 }
 
-body[data-ab-variant="b"] .step .step-ico {
-  filter: none;
-  opacity: 0.8;
+body[data-ab-variant="b"] .step-btn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.4rem;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #999;
+  border-bottom: 3px solid transparent;
+  transition: color 0.18s, border-color 0.18s, background 0.15s;
+  white-space: nowrap;
+  position: relative;
 }
 
-body[data-ab-variant="b"] .step.active {
+body[data-ab-variant="b"] .step-btn:hover:not(:disabled) {
+  background: #fff5f3;
+  color: #ff3008;
+}
+
+body[data-ab-variant="b"] .step-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+body[data-ab-variant="b"] .step-btn.active {
+  color: #ff3008;
+  border-bottom-color: #ff3008;
+  background: #fff8f7;
+  cursor: default;
+}
+
+body[data-ab-variant="b"] .step-btn.done {
+  color: #1a9e5c;
+  cursor: pointer;
+  opacity: 1;
+}
+
+body[data-ab-variant="b"] .step-btn.done:hover {
+  background: #f0faf5;
+  color: #15834d;
+}
+
+body[data-ab-variant="b"] .step-num-circle {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.18s;
+}
+
+body[data-ab-variant="b"] .step-btn.active .step-num-circle {
   background: #ff3008;
   color: #fff;
 }
 
-body[data-ab-variant="b"] .step.active .step-ico {
-  filter: brightness(0) invert(1);
-  opacity: 1;
+body[data-ab-variant="b"] .step-btn.active .step-num-circle svg {
+  stroke: #fff;
 }
 
-body[data-ab-variant="b"] .step.subtle-step {
-  background: #ececec;
-  color: #a0a0a0;
+body[data-ab-variant="b"] .step-btn.done .step-num-circle {
+  background: #1a9e5c;
 }
 
-body[data-ab-variant="b"] .step.subtle-step .step-ico {
-  opacity: 0.4;
+body[data-ab-variant="b"] .step-btn.done .step-num-circle svg {
+  stroke: #fff;
 }
 
+body[data-ab-variant="b"] .step-connector {
+  width: 1px;
+  height: 20px;
+  background: #e8e8e8;
+  flex-shrink: 0;
+}
+
+/* ════════════════════════════════
+   CARRITO HEADER
+════════════════════════════════ */
+body[data-ab-variant="b"] .btn-carrito {
+  position: relative;
+  background: #fff5f3;
+  border: 1.5px solid #ffd0c8;
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: #ff3008;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+  flex-shrink: 0;
+}
+
+body[data-ab-variant="b"] .btn-carrito:hover {
+  background: #ffe8e4;
+  border-color: #ff3008;
+}
+
+body[data-ab-variant="b"] .btn-carrito:active {
+  transform: scale(0.94);
+}
+
+body[data-ab-variant="b"] .carrito-badge {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  background: #ff3008;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 4px;
+  border: 2px solid #fff;
+  line-height: 1;
+}
+
+body[data-ab-variant="b"] .carrito-badge[hidden] {
+  display: none;
+}
+
+@keyframes badge-pop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.55); }
+  100% { transform: scale(1); }
+}
+
+body[data-ab-variant="b"] .carrito-badge.pop {
+  animation: badge-pop 0.22s ease;
+}
+
+/* ════════════════════════════════
+   CARDS RESTAURANTES
+════════════════════════════════ */
+/* ════════════════════════════════
+   CARDS RESTAURANTES — vertical tall
+════════════════════════════════ */
 body[data-ab-variant="b"] .lista-cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.65rem;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.75rem;
+  align-items: start;
 }
 
-@media (max-width: 420px) {
+@media (max-width: 560px) {
   body[data-ab-variant="b"] .lista-cards {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
 body[data-ab-variant="b"] .card-rest {
   flex-direction: column;
   align-items: stretch;
-  text-align: center;
+  text-align: left;
+  padding: 0;
+  border-radius: 18px;
+  border: 1px solid #e8e4dc;
+  overflow: hidden;
+  background: #f5f2eb;
+  gap: 0;
+  transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
 }
 
-body[data-ab-variant="b"] .card-rest__body {
-  text-align: center;
+body[data-ab-variant="b"] .card-rest:hover {
+  transform: translateY(-4px);
+  border-color: #ff3008;
+  box-shadow: 0 10px 28px rgba(255, 48, 8, 0.14);
 }
 
-body[data-ab-variant="b"] .card-rest strong {
-  text-align: center;
+body[data-ab-variant="b"] .card-rest:active {
+  transform: scale(0.97);
+}
+
+body[data-ab-variant="b"] .card-rest:focus-visible {
+  outline: 2px solid #ff3008;
+  outline-offset: 2px;
+}
+
+/* Imagen ocupa ~65% de la card — vertical tall */
+body[data-ab-variant="b"] .card-rest__media {
+  border-radius: 0;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #ddd;
+  flex-shrink: 0;
 }
 
 body[data-ab-variant="b"] .card-rest__media img {
   width: 100%;
-  height: 88px;
+  height: 100%;
   object-fit: cover;
+  display: block;
+  transition: transform 0.32s ease;
 }
 
-body[data-ab-variant="b"] .card-rest:hover {
-  border-color: #ff3008;
-  box-shadow: 0 2px 10px rgba(255, 48, 8, 0.18);
+body[data-ab-variant="b"] .card-rest:hover .card-rest__media img {
+  transform: scale(1.06);
 }
 
-body[data-ab-variant="b"] .card-rest:focus-visible {
-  outline-color: #ff3008;
+/* Info debajo — fondo crema */
+body[data-ab-variant="b"] .card-rest__body {
+  padding: 0.65rem 0.8rem 0.8rem;
+  text-align: left;
+  background: #f5f2eb;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
 }
 
+body[data-ab-variant="b"] .card-rest strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #191919;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: uppercase;
+  text-align: left;
+}
+
+body[data-ab-variant="b"] .card-rest .tag {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: #999;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 0.35rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #e0dcd3;
+}
+
+/* ════════════════════════════════
+   COLORES ACENTO
+════════════════════════════════ */
 body[data-ab-variant="b"] .plato-precio,
 body[data-ab-variant="b"] .resumen-precio {
   color: #ff3008;
@@ -91,29 +307,262 @@ body[data-ab-variant="b"] .resumen-precio {
 
 body[data-ab-variant="b"] .btn-mini {
   background: #ff3008;
+  min-width: 32px;
+  min-height: 32px;
+  font-size: 1.1rem;
+  transition: transform 0.1s, background 0.15s;
 }
 
 body[data-ab-variant="b"] .btn-mini:hover {
   background: #e62b06;
 }
 
+body[data-ab-variant="b"] .btn-mini:active {
+  transform: scale(0.88);
+}
+
 body[data-ab-variant="b"] .btn-primary {
   background: #ff3008;
-  box-shadow: 0 2px 10px rgba(255, 48, 8, 0.35);
+  box-shadow: 0 2px 10px rgba(255, 48, 8, 0.3);
 }
 
 body[data-ab-variant="b"] .btn-primary:hover {
   background: #e62b06;
 }
 
-body[data-ab-variant="b"] .btn-faint {
-  border-color: #ffb3a6;
-  color: #c41e00;
-  background: #fff5f3;
-}
-
 body[data-ab-variant="b"] .filtros select:focus {
   border-color: #ff3008;
   outline: none;
   box-shadow: 0 0 0 2px rgba(255, 48, 8, 0.2);
+}
+
+/* ════════════════════════════════
+   BOTÓN STICKY RESUMEN
+════════════════════════════════ */
+body[data-ab-variant="b"] .btn-carrito-sticky {
+  width: 100%;
+  max-width: 360px;
+  padding: 0.7rem 1.2rem;
+  font-size: 0.95rem;
+  gap: 0.5rem;
+}
+
+body[data-ab-variant="b"] .carrito-badge-sticky {
+  background: rgba(255,255,255,0.28);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  min-width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 5px;
+  margin-left: 4px;
+}
+
+body[data-ab-variant="b"] .carrito-badge-sticky[hidden] {
+  display: none;
+}
+
+/* ════════════════════════════════
+   LINK BACK (volver)
+════════════════════════════════ */
+body[data-ab-variant="b"] .link-back {
+  float: none;
+  margin-bottom: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #545454;
+  font-size: 0.82rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 6px;
+  border: 1px solid #e2e2e2;
+  background: #f7f7f7;
+  transition: background 0.15s;
+}
+
+body[data-ab-variant="b"] .link-back:hover {
+  background: #ededed;
+}
+
+/* ════════════════════════════════
+   FEEDBACK AGREGAR PLATO
+════════════════════════════════ */
+@keyframes plato-added {
+  0%   { box-shadow: 0 0 0 0 rgba(255,48,8,0.35); }
+  70%  { box-shadow: 0 0 0 8px rgba(255,48,8,0); }
+  100% { box-shadow: 0 0 0 0 rgba(255,48,8,0); }
+}
+
+body[data-ab-variant="b"] .plato-row.added {
+  animation: plato-added 0.4s ease;
+}
+
+/* ════════════════════════════════
+   RESUMEN — controles de cantidad y eliminar
+════════════════════════════════ */
+body[data-ab-variant="b"] .resumen-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: nowrap;
+}
+
+body[data-ab-variant="b"] .resumen-nombre {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body[data-ab-variant="b"] .resumen-qty-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1px solid #e2e2e2;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+body[data-ab-variant="b"] .qty-btn {
+  width: 30px;
+  height: 30px;
+  border: none;
+  background: #f7f7f7;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #444;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.13s, color 0.13s;
+  line-height: 1;
+}
+
+body[data-ab-variant="b"] .qty-btn:hover {
+  background: #ff3008;
+  color: #fff;
+}
+
+body[data-ab-variant="b"] .qty-btn:active {
+  transform: scale(0.9);
+}
+
+body[data-ab-variant="b"] .qty-num {
+  min-width: 28px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #191919;
+  background: #fff;
+  border-left: 1px solid #e2e2e2;
+  border-right: 1px solid #e2e2e2;
+}
+
+body[data-ab-variant="b"] .resumen-precio {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #ff3008;
+  white-space: nowrap;
+  min-width: 54px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+body[data-ab-variant="b"] .resumen-del {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #e2e2e2;
+  background: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #aaa;
+  flex-shrink: 0;
+  transition: background 0.13s, color 0.13s, border-color 0.13s;
+}
+
+body[data-ab-variant="b"] .resumen-del:hover {
+  background: #fff0ee;
+  border-color: #ff3008;
+  color: #ff3008;
+}
+
+/* ════════════════════════════════
+   SECCIÓN "Locales cerca tuyo"
+════════════════════════════════ */
+
+/* Título de sección */
+body[data-ab-variant="b"] #step-restaurante h2 {
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #191919;
+  margin: 0 0 0.2rem;
+}
+
+/* Subtítulo descriptivo */
+body[data-ab-variant="b"] #step-restaurante .muted {
+  font-size: 0.85rem;
+  color: #888;
+  margin: 0 0 1.1rem;
+}
+
+/* Contenedor de filtros pill-style */
+body[data-ab-variant="b"] .filtros {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin: 0 0 1.25rem;
+}
+
+/* Ocultar el select original */
+body[data-ab-variant="b"] .filtros select {
+  display: none;
+}
+
+/* Pills de categoría generadas por JS */
+body[data-ab-variant="b"] .filtro-pills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+body[data-ab-variant="b"] .filtro-pill {
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  border: 1.5px solid #e2e2e2;
+  background: #fff;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #555;
+  cursor: pointer;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+body[data-ab-variant="b"] .filtro-pill:hover {
+  border-color: #ff3008;
+  color: #ff3008;
+  background: #fff8f7;
+}
+
+body[data-ab-variant="b"] .filtro-pill.active {
+  background: #ff3008;
+  border-color: #ff3008;
+  color: #fff;
 }
